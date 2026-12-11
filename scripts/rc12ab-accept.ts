@@ -71,3 +71,7 @@ console.log(`AB ${E.SC} boss45upMed=${med(t(boss(45, 100)))}(n=${boss(45, 100).l
 { const q = (a: number[], p: number) => { const x = [...a].sort((u, v) => u - v); return x[Math.min(x.length - 1, Math.floor(p * x.length))]; };
   const b45 = t(boss(45, 100)), nb = (lo: number, hi: number) => { const a = fs.filter((f) => f.type === 'battle' && f.d >= lo && f.d <= hi).map((f) => f.turns + 1); return `${med(a)}/${q(a, 0.9)}/${Math.max(0, ...a)}(n=${a.length})`; };
   console.log(`AM ${E.SC} bossGt25=${b45.filter((x) => x > 25).length}/${b45.length} N45_60=${nb(45, 60)} N65up=${nb(65, 100)} ${Array.from({ length: 12 }, (_, i) => 45 + 5 * i).map((F) => { const a = t(boss(F, F)); return `F${F}:${med(a)}/${q(a, 0.9)}/${Math.max(0, ...a)}(n=${a.length})`; }).join(' ')}`); }
+// rc12an（自訂，僅 sim 診斷）: F55+ 一般戰 >25 回合場數、F45+ 王戰 >25 回合場數與樓層分布
+{ const n = fs.filter((f) => f.type === 'battle' && f.d >= 55).map((f) => f.turns + 1), bb = boss(45, 100).filter((f) => f.turns + 1 > 25);
+  const by: Record<number, number> = {}; for (const f of bb) by[f.d] = (by[f.d] ?? 0) + 1;
+  console.log(`AN ${E.SC} n55gt25=${n.filter((x) => x > 25).length}/${n.length} boss45gt25=${bb.length} byFloor=${JSON.stringify(by)}`); }
