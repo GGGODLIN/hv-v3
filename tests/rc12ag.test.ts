@@ -11,7 +11,7 @@ describe('rc12ag 調參', () => {
     expect(boss12ag(50, 'blade')).toBeCloseTo(RUN12AG.bossK.blade!);
     expect(boss12ag(70, 'blade')).toBe(1);
   });
-  it('oc 前段首領藥水關閉', () => { expect(RUN12AG.potEarly.oc).toBe(0); expect(RUN12AG.potEarly.blade).toBe(1); });
+  it('rc12am：四派前段首領藥水皆 ×1（oc 不再為 0）', () => { for (const k of ['blade', 'bulwark', 'oc', 'arcane']) expect(RUN12AG.potEarly[k]).toBe(1); });
 });
 import { curveSchool12g } from '../src/core/cp8';
 describe('rc12ag 2：沒選派不推派', () => {

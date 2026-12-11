@@ -1161,7 +1161,7 @@ function sigTurn(s: BattleState, m: CM, i: number, ev: BEvent[]): boolean {
       return false;
     }
     m.sigTurns = (m.sigTurns ?? 0) + 1;
-    if (m.sigTurns % per(m.sig === 'summon' ? CP5.summonEvery : CP5.thornsEvery) === 0) { m.sigPending = true; ev.push({ t: 'sig', from: i, sig: m.sig, text: SIG_TEXT[m.sig].tele }); }
+    if (m.sigTurns % per(m.sig === 'summon' ? CP5.summonEvery : m.thornsEvery12am ?? CP5.thornsEvery /* rc12am（自訂） */) === 0) { m.sigPending = true; ev.push({ t: 'sig', from: i, sig: m.sig, text: SIG_TEXT[m.sig].tele }); }
     return false;
   }
   m.sigTurns = (m.sigTurns ?? 0) + 1;
