@@ -28,7 +28,7 @@ import { ABL9 } from './buffs'; // cp9-rc7 ablation diag（自訂）
 import { CONSTANTS as C } from './data/constants';
 import { maxHit, meanHit, resolveHit, ROLL_MIN, type Avoid } from './damage';
 import type { Monster } from './monsters';
-import { CP5, CP5_STAT, SIG_TEXT, type BossSig, type Cp5Mon, type PDot, emptyDot } from './cp5';
+import { CP5, CP5_STAT, SIG_TEXT, thornsTurnsOf, type BossSig, type Cp5Mon, type PDot, emptyDot } from './cp5';
 import type { Derived, Element, Prof } from './player';
 import type { Rng } from './rng';
 import { baseMp } from './formulas'; // rc12e: Ether Tap restores 2% of Base_MP
@@ -1154,7 +1154,7 @@ function sigTurn(s: BattleState, m: CM, i: number, ev: BEvent[]): boolean {
   if (m.sig === 'summon' || m.sig === 'thorns') {
     if (m.sigPending) {
       m.sigPending = false;
-      if (m.sig === 'thorns') { m.thornTurns = CP5.thornsTurns; CP5_STAT.thornsOn++; ev.push({ t: 'status', to: i, text: `尖刺盾展開（${CP5.thornsTurns} 回合）` }); return false; }
+      if (m.sig === 'thorns') { m.thornTurns = thornsTurnsOf(m) /* rc12an（自訂） */; CP5_STAT.thornsOn++; ev.push({ t: 'status', to: i, text: `尖刺盾展開（${m.thornTurns} 回合）` }); return false; }
       const minions = s.monsters.filter((x) => x.hp > 0 && (x as CM).summoned).length;
       const c = m.reserve?.shift();
       if (c && minions < CP5.summonMax && alive(s).length < CP5.maxMonsters) { s.monsters.push(c); ev.push({ t: 'status', to: s.monsters.length - 1, text: `援軍 ${c.name} 出現` }); return true; }

@@ -18,7 +18,7 @@ import { buffFit, buffUse, offerStar, openOffer, openShrine, takeBuff, takeRisk,
 import { routeAdvice9, lowHpMapText9, mapPotion, MAP_LOW_HP, abyssBestMsg, abyssLvFollow, deathCarryMsg, reachedMsg } from '../core/run';
 import { abyssOpen, abyssCarryAt, abyssCleared, abyssSchool, depthOf, floorLabel, startAbyss } from '../core/run';
 import { ABYSS, ABYSS_KEY, abyssBaseLevel, abyssMonLevel, abyssMult, abyssTier, bossKey, checkpointStart, DIFF, loadRecord, recordTrip, recordTitles, guaranteeQuality, tierZh, abyssDangerHint } from '../core/abyss';
-import { advance, applyLoot, armBattle, battleLocks, openingOc, enterNode as coreEnterNode, chestLoot, encounter, finishBattle, merchantStock, MERCHANT_HP_POTIONS, MERCHANT_HP_DEEP_FROM, MERCHANT_HP_POTIONS_DEEP, rest, RULES, runDerived, settle, shrine, SHRINES, startRun, type Loot, type RunState, type Settlement } from '../core/run';
+import { advance, applyLoot, armBattle, battleLocks, openingOc, enterNode as coreEnterNode, chestLoot, encounter, finishBattle, merchantStock, MERCHANT_HP_POTIONS, MERCHANT_HP_DEEP_FROM, merchantCapText, merchantRuleText, merchantHp, rest, RULES, runDerived, settle, shrine, SHRINES, startRun, type Loot, type RunState, type Settlement } from '../core/run';
 import { loadFrom, saveTo, SAVE_VERSION, type SaveData } from '../core/save';
 import { GAME_KEYS } from '../core/preset';
 import { CP7, betterThanWorn, checkpointOptions, gearVerdict } from '../core/cp7';
@@ -28,7 +28,7 @@ import { floorLevel, NODE_ICON, NODE_ZH, towerRules, type NodeType } from '../co
 import { sortieLabel } from '../core/progress';
 import { drawRoutes, scrollToCurrentFloor } from './mapscroll';
 import type { Stage } from './stage';
-import { BULWARK_CP5_ZH, AFFIXES, dangerHint, BOSS_BY_FLOOR, ELEM_ZH, SIG_TEXT, themeOf, themeRaces, type AffixId, type Cp5Mon } from '../core/cp5';
+import { BULWARK_CP5_ZH, AFFIXES, dangerHint, BOSS_BY_FLOOR, ELEM_ZH, SIG_TEXT, CP5, thornsTip, thornsTurnsOf, themeOf, themeRaces, type AffixId, type Cp5Mon } from '../core/cp5';
 import { ATTR_HINT, ATTR_ZH, esc, fmtChange, fmtStat, STAT_ZH } from './text';
 
 /** CP3-fix 12 / CP3-bugfix 7: exactly which stats the next +1 changes (town Item World and campfire forge). */
@@ -446,7 +446,7 @@ export class App {
   cp5TipBox: string[] = [];
   cp5Tips(b: BattleState): void {
     for (const m of b.monsters as (Monster & Cp5Mon)[]) {
-      if (m.sig) { const t = tip(this.p, `cp5sig:${m.sig}`, SIG_TEXT[m.sig].tip); if (t) this.cp5TipBox.push(`<div class="unlock" data-cp5tip="${m.sig}">💡 ${esc(t)}</div>`); }
+      if (m.sig) { const tt = m.sig === 'thorns' ? thornsTurnsOf(m) : CP5.thornsTurns /* rc12an（自訂）: 尖刺盾提示顯示實際回合；回合不同時再提示一次 */, t = tip(this.p, `cp5sig:${m.sig}${tt !== CP5.thornsTurns ? `:${tt}` : ''}`, m.sig === 'thorns' ? thornsTip(tt) : SIG_TEXT[m.sig].tip); if (t) this.cp5TipBox.push(`<div class="unlock" data-cp5tip="${m.sig}">💡 ${esc(t)}</div>`); }
       { const h = m.affixes ? (RULES.cp6Abyss && this.data.run?.abyss ? abyssDangerHint : dangerHint)(m.affixes) : null; if (h) pushOnce9(this.cp5TipBox, `<div class="unlock warn" data-cp5danger>${esc(h)}</div>`); } // cp9-rc9 item 4（自訂）: once per fight
       for (const a of m.affixes ?? []) { const t = tip(this.p, `cp5aff:${a}`, `精英詞綴【${AFFIXES[a].zh}】：${AFFIXES[a].desc}${a === 'flame' || a === 'leech' ? '。中了可用生命藥水或防禦解除' : a === 'antimagic' || a === 'warded' ? '。改用普攻或技能比較划算' : a === 'spikes' || a === 'hard' ? '。改用法術比較划算' : ''}`); if (t) this.cp5TipBox.push(`<div class="unlock" data-cp5tip="${a}">💡 ${esc(t)}</div>`); }
     }
@@ -505,7 +505,7 @@ export class App {
     } else if (t === 'merchant') {
       const st = r.merchant!;
       const lim = (k: PotionId) => k === 'health' && st.hpLeft !== undefined; // rc19 item 3（自訂，非原版）: health potions capped per merchant
-      const pot = (Object.keys(RULES.potionPrice) as PotionId[]).map((k) => `<button data-mbuyp="${k}" ${this.p.credits + r.credits < RULES.potionPrice[k] || (lim(k) && st.hpLeft! <= 0) ? 'disabled' : ''}${lim(k) ? ` data-mhpleft="${st.hpLeft}"` : ''}>${POTION_ZH[k]} ${RULES.potionPrice[k]}C${lim(k) ? `<small>（每位商人限 ${MERCHANT_HP_POTIONS} 瓶，剩 ${st.hpLeft}）</small>` : ''}</button>`).join(' ');
+      const pot = (Object.keys(RULES.potionPrice) as PotionId[]).map((k) => `<button data-mbuyp="${k}" ${this.p.credits + r.credits < RULES.potionPrice[k] || (lim(k) && st.hpLeft! <= 0) ? 'disabled' : ''}${lim(k) ? ` data-mhpleft="${st.hpLeft}"` : ''}>${POTION_ZH[k]} ${RULES.potionPrice[k]}C${lim(k) ? `<small data-mhpcap="${merchantHp(r)}">（${merchantCapText(r, st.hpLeft!)}）</small>` /* rc12an（自訂）: 限購瓶數依樓層（merchantHp） */ : ''}</button>`).join(' ');
       body = `<h2>$ 流浪商人</h2><div>可用：${(this.p.credits + r.credits).toLocaleString()} C（先扣本趟所得）</div><div class="row">${pot}</div>
         <div class="inv">${st.equips.map((x, i) => this.itemCard(x.e, `<button data-mbuy="${i}" ${this.p.credits + r.credits < x.price ? 'disabled' : ''}>買 ${x.price}C</button>`) + this.compare(x.e)).join('') || '<div class="empty">賣完了</div>'}</div>
         ${RULES.cp4RunBuffs ? `<h3>Buff（本趟有效）</h3><div class="buffrow">${(r.buffStock ?? []).map((x, i) => this.buffCard(x.id, `${this.previewHtml(x.id)}<button data-bbuy="${i}" ${this.p.credits + r.credits < x.price ? 'disabled' : ''}>買 ${x.price}C</button>`)).join('') || '<div class="empty">Buff 賣完了</div>'}</div>` : ''}`;
@@ -812,7 +812,7 @@ export class App {
     const body = iss.length
       ? `<ul class="prep" data-prepbox>${rows}</ul><p><button data-prep="all">全部處理</button></p>`
       : `<p data-prepbox data-prep-done>整備完成。</p>`;
-    const tip = RULES.cp8 ? `<p class="hint" data-prep-towntip>可在城鎮買藥：生命藥水 ${RULES.potionPrice.health}C，不限量（一趟裡的商人每位只賣 ${MERCHANT_HP_POTIONS} 瓶，深淵 F${MERCHANT_HP_DEEP_FROM}+ 每位 ${MERCHANT_HP_POTIONS_DEEP} 瓶）。<br><b data-departtip>帶藥 + 優先走商人</b>（rc21，製作人）</p>` : ''; // rc19 item 3（自訂，非原版）
+    const tip = RULES.cp8 ? `<p class="hint" data-prep-towntip>可在城鎮買藥：生命藥水 ${RULES.potionPrice.health}C，不限量（${merchantRuleText()}）。<br><b data-departtip>帶藥 + 優先走商人</b>（rc21，製作人）</p>` : ''; // rc19 item 3（自訂，非原版）
     if (worn.length) p.lastWorn = []; // shown once
     this.modal = { title: '出發前整備', body: (worn.length && !iss.length ? `<ul class="prep" data-prepbox>${rows}</ul>` : body) + tip, ok: iss.length ? '忽略並出發' : '出發', onOk: go };
     this.render();

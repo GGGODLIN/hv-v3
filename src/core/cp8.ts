@@ -183,12 +183,12 @@ export const RUN12AA = { arcChg: num('SIM_R12AA_ARCCHG') ?? 0.2,
 export const ocBoss12aa = (F: number): number => { const A = RUN12AA; if (F <= A.ocFrom || F >= A.ocTo) return 1; return F <= A.ocMid ? 1 + (A.ocLo - 1) * (F - A.ocFrom) / (A.ocMid - A.ocFrom) : A.ocLo + (1 - A.ocLo) * (F - A.ocMid) / (A.ocTo - A.ocMid); };
 /** rc12ab（自訂，遊戲與 sim 同路徑、預設開啟）: 深層消耗改從資源端。勝利回血 F≤healFrom 為 healHi，線性降到 healTo 的 healLo，之後維持 healLo；
  *  首領 +1 藥只到 bossPotTo 之前；精英掉藥 F≥elite70From 機率改 elite70P。 */
-export const RUN12AB = { healFrom: num('SIM_R12AB_HEALFROM') ?? 60, healTo: num('SIM_R12AB_HEALTO') ?? 80, healHi: num('SIM_R12AB_HEALHI') ?? 0.2, healLo: num('SIM_R12AB_HEALLO') ?? 0.05,
+export const RUN12AB = { healFrom: num('SIM_R12AB_HEALFROM') ?? 55 /* rc12an（自訂）: 60→55 */, healTo: num('SIM_R12AB_HEALTO') ?? 70 /* rc12an（自訂）: 80→70 */, healHi: num('SIM_R12AB_HEALHI') ?? 0.2, healLo: num('SIM_R12AB_HEALLO') ?? 0 /* rc12an（自訂）: 0.05→0（F70+ 勝利不回血） */,
   bossPotTo: num('SIM_R12AB_BOSSPOTTO') ?? 101 /* rc12al（自訂）: 首領 +1 藥延伸到 F70+ 每一場（原 70） */,
   /** rc12ab 1（自訂）: 每場共用蓄力鎖：每回合最多一隻非首領開始蓄力；任何非首領蓄力一擊命中後的下一回合，非首領都不得開始蓄力；已有其他怪在蓄力時也不得開始. 0 = 關. */ chgLock: num('SIM_R12AB_CHGLOCK') ?? 1,
   /** rc12ab 1（自訂）: 一般戰與精英戰（場上無首領）每回合蓄力傷害總和 ≤ chgBudget × maxHP. 0 = 關. */ chgBudget: num('SIM_R12AB_CHGBUDGET') ?? 0.4,
   /** rc12ab 1（自訂）: 想蓄力卻被鎖擋下的怪，這回合普攻單擊上限 × maxHP（避免鎖把大招變成未預告重擊）. */ heldHit: num('SIM_R12AB_HELDHIT') ?? 0.15,
-  /** rc12ab 2（自訂）: 精英戰中非精英小怪的蓄力單擊上限 = 一般戰上限（30%，arcane 20%）；精英本體維持 40%. 0 = 關. */ eliteMinion: num('SIM_R12AB_ELITEMINION') ?? 1, elite70From: num('SIM_R12AB_ELITE70FROM') ?? 70, elite70P: num('SIM_R12AB_ELITE70P') ?? 0.2 };
+  /** rc12ab 2（自訂）: 精英戰中非精英小怪的蓄力單擊上限 = 一般戰上限（30%，arcane 20%）；精英本體維持 40%. 0 = 關. */ eliteMinion: num('SIM_R12AB_ELITEMINION') ?? 1, elite70From: num('SIM_R12AB_ELITE70FROM') ?? 65 /* rc12an（自訂）: 70→65 */, elite70P: num('SIM_R12AB_ELITE70P') ?? 0 /* rc12an（自訂）: 0.2→0（F65+ 精英不掉藥） */ };
 /** rc12ab（自訂）: 勝利回血比例（最大 HP），連續。 */
 export const winHeal12ab = (F: number): number => { const A = RUN12AB; if (F <= A.healFrom) return A.healHi; if (F >= A.healTo) return A.healLo; return A.healHi + (A.healLo - A.healHi) * (F - A.healFrom) / (A.healTo - A.healFrom); };
 export const RUN12X = { gamePath: num('SIM_R12X_GAMEPATH') ?? 1, winHealAll: num('SIM_R12X_WINHEALALL') ?? 1 };
@@ -224,7 +224,7 @@ export const RUN12AD = { teleA: num('SIM_R12AD_TELEA') ?? 1, bossPot70: num('SIM
 const sc12ag = (k: string, d: Record<string, number>): Record<string, number> => Object.fromEntries(['blade', 'bulwark', 'oc', 'arcane'].map((s) => [s, num(`SIM_R12AG_${k}_${s.toUpperCase()}`) ?? d[s] ?? 1]));
 export const RUN12AG = {
   mobFrom: num('SIM_R12AG_MOBFROM') ?? 55, mobTo: num('SIM_R12AG_MOBTO') ?? 75, /** 0 = 關；否則 F≥backFrom 起線性回到 ×1（backTo 層） */ backFrom: num('SIM_R12AG_BACKFROM') ?? 0, backTo: num('SIM_R12AG_BACKTO') ?? 95,
-  mobK: sc12ag('MOBK', { blade: 1.3, bulwark: 0.9, oc: 0.8, arcane: 1.15 } /* rc12am 輪3（自訂）: blade 0.85→1.3、oc 0.45→0.8、arcane 1→1.15（F55–75 深層收尾；oc 坡到 F80） */) /* 自訂；rc12ak：退回 rc12ai（製作人：rc12aj mobK 1.3–1.5 使 F55+ 一般戰過長） */ /* 自訂；rc12ai：oc 0.5→0.45（r2，oc 一般戰 max 34→≤30）、blade 0.5→0.85、bulwark 0.6→0.9（sim 改為商人買到 8 瓶後 bl/bw 過強） */, bossK: sc12ag('BOSSK', { blade: 0.5 /* rc12ak 輪4（自訂；輪3 0.6） */, oc: 0.75 }) /* rc12ak 輪3（自訂）: blade 0.75→0.6 */ /* 自訂；rc12aj：oc 1.1→0.75（oc F50 首領 HP 14.7k≈bw 1.7 倍，實機 30/47 回合） */ /* 自訂；rc12ai：oc 0.85→1.1（oc 小怪 HP 下修後補首領） */, bossPot: num('SIM_R12AG_BOSSPOT') ?? 0,
+  mobK: sc12ag('MOBK', { blade: 0.6, bulwark: 0.7, oc: 0.3, arcane: 0.8 } /* rc12an（自訂）: 去掉 rc12am 輪3 的加高並再下修（F55+ 一般戰中位 ≤12；製作人：不用海綿怪壓樓層） */ /* 舊 rc12am: { blade: 1.3, bulwark: 0.9, oc: 0.8, arcane: 1.15 } */ /* rc12am 輪3（自訂）: blade 0.85→1.3、oc 0.45→0.8、arcane 1→1.15（F55–75 深層收尾；oc 坡到 F80） */) /* 自訂；rc12ak：退回 rc12ai（製作人：rc12aj mobK 1.3–1.5 使 F55+ 一般戰過長） */ /* 自訂；rc12ai：oc 0.5→0.45（r2，oc 一般戰 max 34→≤30）、blade 0.5→0.85、bulwark 0.6→0.9（sim 改為商人買到 8 瓶後 bl/bw 過強） */, bossK: sc12ag('BOSSK', { blade: 0.5 /* rc12ak 輪4（自訂；輪3 0.6） */, oc: 0.75 }) /* rc12ak 輪3（自訂）: blade 0.75→0.6 */ /* 自訂；rc12aj：oc 1.1→0.75（oc F50 首領 HP 14.7k≈bw 1.7 倍，實機 30/47 回合） */ /* 自訂；rc12ai：oc 0.85→1.1（oc 小怪 HP 下修後補首領） */, bossPot: num('SIM_R12AG_BOSSPOT') ?? 0,
   /** 各派 F25–44 首領勝利藥水倍率（0 = 不給；oc 前中段藥水盈餘） */ potEarly: sc12ag('POTEARLY', {}) /* rc12am（自訂）: oc 0→1（製作人：四派 F25+ 擊殺首領皆固定 +1 藥；QA rc12al oc F25–40 12/12 未掉藥） */ /* rc12ag（自訂）: oc 0 */,
 };
 export const mob12ag = (F: number, lean: string | null | undefined): number => { const k = (lean ? RUN12AG.mobK[lean] : undefined) ?? 1, a = (lean ? RUN12AH.mobFrom[lean] : undefined) || RUN12AG.mobFrom, b = (lean ? RUN12AH.mobTo[lean] : undefined) || RUN12AG.mobTo; const back = RUN12AG.backFrom > 0 && F > RUN12AG.backFrom ? Math.max(0, 1 - (F - RUN12AG.backFrom) / Math.max(1, RUN12AG.backTo - RUN12AG.backFrom)) : 1; return F <= a ? 1 : 1 + (k - 1) * Math.min(1, (F - a) / Math.max(1, b - a)) * back; };
@@ -249,7 +249,7 @@ export const bossAtk12ak = (F: number, lean: string | null | undefined): number 
 /** rc12al（自訂，非原版）: cal = sim 專用「玩家對首領輸出」校準（實機 / sim 每回合對首領傷害；遊戲中無 SIM 環境變數 → 1）。
  *  sim 以首領 HP ÷ cal 等效（擊殺回合數相同）。首領 HP 倍率（各派，遊戲與 sim 共用）：F45 = hp45，線性到 F65 = hp65，F66–69 維持 hp65，F70+ = deep。 */
 const sc12al = (k: string, d: Record<string, number>): Record<string, number> => Object.fromEntries(['blade', 'bulwark', 'oc', 'arcane'].map((s) => [s, num(`SIM_R12AL_${k}_${s.toUpperCase()}`) ?? d[s] ?? 1]));
-export const RUN12AL = { cal: sc12al('CAL', {}), hp45: sc12al('HP45', { blade: 2.2, bulwark: 1.2, oc: 1.5, arcane: 1.2 }), hp65: sc12al('HP65', { blade: 1.2, bulwark: 0.75, oc: 0.95, arcane: 0.8 }), deep: sc12al('DEEP', { arcane: 1.5 }) };
+export const RUN12AL = { cal: sc12al('CAL', {}), hp45: sc12al('HP45', { blade: 1.3, bulwark: 1.0, oc: 1.15, arcane: 1.0 } /* rc12an（自訂）: bl 2.2→1.3、bw 1.2→1.0、oc 1.5→1.15、ar 1.2→1.0（F45–55 王 HP 下修；QA rc12am bl1 F50/F55 王 HP 13.0k ≈ F45 的 1.58 倍） */), hp65: sc12al('HP65', { blade: 1.2, bulwark: 0.75, oc: 0.95, arcane: 0.8 }), deep: sc12al('DEEP', { arcane: 1.5, blade: 0.85 /* rc12an（自訂）: blade F70+ 王 HP（原 1） */ }) };
 export const bossHp12al = (F: number, lean: string | null | undefined): number => {
   if (!lean) return 1; const A = RUN12AL, a = A.hp45[lean] ?? 1, b = A.hp65[lean] ?? 1;
   const k = F < 45 ? 1 : F >= 70 ? A.deep[lean] ?? 1 : F >= 65 ? b : a + (b - a) * (F - 45) / 20;
@@ -267,3 +267,8 @@ export const RUN12AM = {
 };
 export const boss12am = (F: number, lean: string | null | undefined): number => (F >= 45 && lean ? RUN12AM.bossHp[lean] ?? 1 : 1);
 export const bwMob12am = (F: number, lean: string | null | undefined): number => { const A = RUN12AM; if (lean !== 'bulwark' || F < A.bwMobFrom || F >= A.bwMobBack) return 1; return F <= A.bwMobTo ? A.bwMob : A.bwMob + (1 - A.bwMob) * (F - A.bwMobTo) / Math.max(1, A.bwMobBack - A.bwMobTo); };
+
+/** rc12an（自訂，非原版；遊戲與 sim 共用）: thornsTurns70 = F≥RUN12AM.thornsFrom 首領尖刺盾持續回合（取代 CP5.thornsTurns 3；週期仍為 RUN12AM.thorns70）。 */
+export const RUN12AN = {
+  thornsTurns70: num('SIM_R12AN_THORNSTURNS70') ?? 1 /* 自訂（原 3） */,
+};

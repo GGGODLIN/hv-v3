@@ -7,6 +7,6 @@ describe('rc12aj merchant deep potions', () => {
   // rc12am（自訂）: F45–54 每位 2 瓶，其餘 1 瓶
   it('rc12am F45–54 2 瓶', () => {
     expect(MERCHANT_HP_DEEP_FROM).toBe(45); expect(MERCHANT_HP_DEEP_TO).toBe(55); expect(MERCHANT_HP_POTIONS_DEEP).toBe(2); expect(MERCHANT_HP_POTIONS).toBe(1);
-    expect(merchantHp(at(44))).toBe(1); expect(merchantHp(at(45))).toBe(2); expect(merchantHp(at(54))).toBe(2); expect(merchantHp(at(55))).toBe(1); expect(merchantHp(at(80))).toBe(1);
+    expect(merchantHp(at(44))).toBe(1); expect(merchantHp(at(45))).toBe(2); expect(merchantHp(at(54))).toBe(2); expect(merchantHp(at(55))).toBe(1); expect(merchantHp(at(59))).toBe(1); expect(merchantHp(at(60))).toBe(0); expect(merchantHp(at(80))).toBe(0); /* rc12an（自訂）: F60+ 不賣 */
   });
 });
